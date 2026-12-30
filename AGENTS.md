@@ -1,0 +1,17 @@
+# Max dos Milhões • regras permanentes
+
+Leia este arquivo e DIRECAO.md antes de criar ou revisar qualquer episódio. Aplique as regras a cada nova versão, inclusive quando mudar o tema. Registre as respostas no roteiro de produção.
+
+## Três condições para entregar
+
+1. **Gancho forte desde o primeiro quadro.** Escreva a fala exata e descreva a ação que já está acontecendo. Nos primeiros dois segundos, mostre um conflito, uma consequência ou um valor que desperte uma pergunta específica. Corte saudações, vinheta, lista de produtos e explicação do método na abertura. Teste com e sem som.
+2. **Retenção até a resposta.** Anote a pergunta que mantém cada trecho vivo. Cada plano precisa mudar a situação, dar uma pista, contrariar uma expectativa ou entregar a resposta. Faça o Max reagir à descoberta. Corte repetições, tabelas paradas e pausas para explicar a fórmula. Dê a resposta prometida com tempo para entender. Acompanhe a retenção real depois da publicação quando houver dados.
+3. **Loop de imagem, fala e som.** Escreva a última frase junto da primeira. A última ação precisa continuar no primeiro quadro, com direção, velocidade, pose, escala, luz e foco compatíveis. Faça a trilha e a ambiência atravessarem a emenda sem estalo ou silêncio. Sem despedida, tela final ou pedido de compartilhamento na emenda. Assista a três voltas seguidas nas duas mixagens antes de aprovar.
+
+## Bloqueios de qualidade
+
+- Animação 3D real em Three.js. Preserve a identidade do Max. Não estique tomadas repetindo quadros, nem disfarce foto parada com zoom. Não corte entre poses incompatíveis no mesmo enquadramento.
+- Reprovar olhos atravessando a cabeça, brilho vazando, objetos flutuando, sombra ausente, reflexo incoerente, serrilhado ou câmera tremendo.
+- Proibida a etiqueta preta arredondada com contorno dourado do episódio Brasil × EUA. Evitar também cards genéricos, excesso de texto, dados sobre o rosto e números rasterizados em baixa resolução.
+- Verificar fonte, período, unidade e arredondamento das comparações. Distinguir hipótese de fato. Gravar a narração final no ElevenLabs após fechar o roteiro. Manter a voz de referência e revisar a pronúncia.
+- Não declarar aprovado sem conferir o MP4 exportado. Informar o que faltou verificar. Não publicar em redes sociais sem pedido.

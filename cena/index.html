@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Max dos Milhões • Teste de direção</title>
+<style>
+@font-face{font-family:Manrope;src:url(Manrope.ttf)}
+@font-face{font-family:DM;src:url(Display.ttf)}
+body{margin:0;background:#080911;display:grid;place-items:center;height:100dvh}
+main{width:min(100vw,56.25dvh);position:relative;aspect-ratio:9/16;container-type:inline-size;overflow:hidden;color:#fff5df}
+canvas{width:100%!important;height:100%!important}
+header{position:absolute;inset:0 0 auto;padding:12% 8% 22%;background:linear-gradient(#09090ff5,#09090fb0 54%,transparent);font:800 3cqw Manrope;letter-spacing:.12em}
+strong{display:block;font:800 14cqw/1.15 Manrope;letter-spacing:-.06em;color:#ffce78;font-variant-numeric:tabular-nums}
+em{position:absolute;bottom:21%;left:8%;font:8.4cqw DM;text-shadow:0 2px 12px black}
+</style>
+<main><header>IPHONE 17 · BRASIL · 8H POR DIA<strong>145 dias</strong></header></main>
+<script src="three.js"></script><script src="round.js"></script><script src="plates.js"></script><script src="scene.js"></script>
+<script>
+document.querySelector('main').prepend(R.domElement)
+ready.then(()=>{
+ const start=performance.now()
+ function animate(now){
+  draw(1.68+1.54*Math.sin((now-start)*Math.PI/3700))
+  requestAnimationFrame(animate)
+ }
+ requestAnimationFrame(animate)
+})
+</script>
+</html>
