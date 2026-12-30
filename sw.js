@@ -1,6 +1,6 @@
-const cacheName = 'max-studio-ac9002b110ab'
+const cacheName = 'max-studio-4ed347026e86'
 const files = ['./','./index.html','./manifest.webmanifest','./static/Manrope.ttf','./static/style.css','./static/app.js','./static/icons.js','./static/icon.jpg','./static/max.jpg','./icon180.png','./icon192.png','./icon512.png','./catalog.bin']
-self.oninstall=e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(files)).then(()=>self.skipWaiting()))
+self.oninstall=e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(files.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))
 self.onactivate=e=>e.waitUntil(self.clients.claim())
 self.onfetch=e=>{
  const url=e.request.url

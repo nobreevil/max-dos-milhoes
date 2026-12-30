@@ -718,3 +718,7 @@ body.lock main{margin:0;padding:28px 22px;display:grid;place-items:center;min-he
 .unlock li{padding:5px 0 5px 4px}
 #fail{color:var(--g)}
 @media(display-mode:standalone){.install{display:none}}
+.connection p,#profiles button{overflow-wrap:anywhere}
+#profiles{display:grid;gap:10px;margin-top:16px}
+#profiles button{padding:12px;text-align:left;justify-content:flex-start}
+dialog .row input[readonly]{flex:1;min-width:0;font-size:14px}

@@ -118,7 +118,7 @@ async function load() {
       accounts();
       break;
     case "resultados":
-      results();
+      results();channelStats();
   }
 }
 function library() {
@@ -192,7 +192,7 @@ function channel(n) {
     ? `<p>${n} · ${job.state} · ${new Date(job.at * 1000).toLocaleString("pt-BR")}</p>${job.state === "fila" ? btn("Cancelar envio", "queue(true)") : ""}`
     : n === "TikTok"
       ? '<p>Copie a legenda, salve o vídeo e conclua a postagem no TikTok.</p><a target="_blank" href="https://www.tiktok.com/upload" class="gold">Abrir TikTok</a>'
-      : !state.accounts[n]
+      : links[n==="YouTube"?"google":"meta"]?.profile ? "<p>Perfil vinculado para leitura. A postagem continua manual.</p>" : !state.accounts[n]
         ? "<p>" +
           n +
           ' ainda não conectado.</p><a href="#contas" onclick="closeModal()" class="gold">Configurar contas</a>'
@@ -393,10 +393,7 @@ function accountsDialog(){
 }
 async function forgetKey(){
  if(!confirm('Guarde a chave antes de sair. Você precisará dela para voltar.'))return
- await record('key',null);location.replace('./')
-}
-function accounts(){
- content.innerHTML='<div class="box"><h3>Max Studio no celular</h3><p>Suas alterações ficam neste aparelho. As conexões sociais e o envio automático ainda não estão ativos.</p>'+btn('Acesso neste aparelho','accountsDialog()','settings-2')+'</div>'+networks.map(n=>'<div class="box"><h3>'+n+'</h3><p>Copie a legenda e salve o vídeo para postar manualmente.</p><a class="gold" href="#biblioteca">Escolher vídeo</a></div>').join('')
+ await record('linked-profiles',null);await record('key',null);location.replace('./')
 }
 function locked(msg=''){
  content.innerHTML=`<div class="unlock"><img src="icon180.png"><h1>Max <span class="gold">Studio</span></h1><div class="install">${navigator.standalone?'':'<p>Para instalar no iPhone, abra no Safari, toque em <b>Compartilhar</b> e escolha <b>Adicionar à Tela de Início</b>. Abra pelo ícone antes de ativar.</p>'}</div><form id="login"><label for="code">Chave de ativação</label><input id="code" required type="password" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Cole a chave do Max Studio"><button class="primary">Ativar neste aparelho</button><small>Use apenas no seu aparelho pessoal.</small><p id="fail">${msg}</p></form></div>`
@@ -418,9 +415,11 @@ async function unlock(){
  let list=edits?JSON.parse(textDec.decode(await openBox('edits',await edits.arrayBuffer()))):initial
  videos=await Promise.all(list.map(populate))
  await record('key',key)
+ await readLinks()
  document.body.classList.remove('lock')
  window.onhashchange=()=>{closeModal();window.scrollTo(0,0);load()}
  await load()
+ await finishLink()
 }
 async function boot(){
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})
@@ -429,7 +428,6 @@ async function boot(){
  if(key)await unlock();else locked()
  }catch{locked('Confira a conexão e permita o armazenamento no navegador.')}
 }
-boot()
 // Inspect movie metadata without decoding the complete file.
 async function rate(file){
  try{
@@ -460,3 +458,112 @@ async function rate(file){
  }catch{}
  return '?'
 }
+
+const cfg={
+ google:{name:'YouTube',field:'ID do cliente Web',valid:/^[0-9]+-[a-z0-9_-]+\.apps\.googleusercontent\.com$/i,
+ endpoint:'https://accounts.google.com/o/oauth2/v2/auth',scope:'https://www.googleapis.com/auth/youtube.readonly',
+ settings:'https://myaccount.google.com/connections'},
+ meta:{name:'Facebook e Instagram',field:'ID do aplicativo da Meta',valid:/^\d{6,25}$/,
+ endpoint:'https://www.facebook.com/v25.0/dialog/oauth',scope:'pages_show_list,pages_read_engagement,instagram_basic',
+ settings:'https://www.facebook.com/settings?tab=business_tools'}
+}
+const callbackURL=new URL('callback.html',location.href).href
+let links={},connecting=''
+async function saveLinks(){
+ await record('linked-profiles',await seal('linked-profiles',textEnc.encode(JSON.stringify(links))))
+}
+async function readLinks(){
+ const encrypted=await record('linked-profiles')
+ if(encrypted) links=JSON.parse(textDec.decode(await openBox('linked-profiles',await encrypted.arrayBuffer())))
+}
+function accounts(){
+ content.innerHTML=Object.keys(cfg).map(p=>{
+ const c=cfg[p],l=links[p]||{},a=l.profile,live=a&&l.until>Date.now()&&l.token
+ return `<div class="box connection"><div class="between"><h3>${c.name}</h3><span class="gold">${connecting===p?'Verificando…':live?'Conectado':a?'Renovar acesso':l.id?'Pronto para conectar':'Configurar'}</span></div>
+ <p>${a?esc(a.name)+(p==='meta'?(a.ig?' · @'+esc(a.ig):' · Instagram não vinculado ou sem permissão'):''):p==='google'?'Confirme o canal do Max e consulte as estatísticas.':'Escolha a Página do Max vinculada ao Instagram profissional.'}</p>
+ ${live?'<small>Sessão até '+new Date(l.until).toLocaleString('pt-BR')+'</small>':''}
+ <div class="toolbar">${l.id?btn(live?'Atualizar dados':'Conectar',live?"verifyLink('"+p+"')":"authorize('"+p+"')",'link-2','primary'):''}
+ ${btn(l.id?'Editar ID':'Configurar',"configureLink('"+p+"')",'settings-2',l.id?'secondary':'primary')}
+ ${a?btn('Desconectar',"disconnect('"+p+"')") :''}</div></div>`
+ }).join('')+'<div class="box"><h3>TikTok</h3><p>Publicação manual. Escolha o vídeo para salvar e copiar a legenda.</p><a href="#biblioteca" class="gold">Abrir biblioteca</a></div><div class="box"><h3>Privacidade</h3><p>O acesso é de leitura e precisa ser renovado quando expirar. As credenciais temporárias ficam criptografadas neste aparelho. Nenhum vídeo será enviado.</p>'+btn('Acesso neste aparelho','accountsDialog()','settings-2')+'</div>'
+}
+function copyField(name,value){return `<label>${name}</label><div class="row"><input aria-label="${name}" readonly value="${esc(value)}" onclick="this.select()"><button class="round" aria-label="Copiar" onclick="copyAddress(this)">${ic('copy')}</button></div>`}
+async function copyAddress(b){
+ const field=b.previousElementSibling
+ try{await navigator.clipboard.writeText(field.value);toast('Copiado')}catch{field.select();toast('Selecione Copiar')}
+}
+function configureLink(p){
+ const c=cfg[p],google=p==='google'
+ modal(c.name,`<p>Use o aplicativo da sua própria conta de desenvolvedor. Cole apenas o ID público.</p>
+ <form id="client"><label for="clientid">${c.field}</label><input id="clientid" required value="${esc(links[p]?.id||'')}" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="${google?'…apps.googleusercontent.com':'Somente números'}"><div class="toolbar"><button class="primary">Salvar ID</button></div></form>
+ <br><h3>Como obter o ID</h3>
+ ${google?`<p>1. No Google Cloud, escolha ou crie o projeto Max Studio e ative a YouTube Data API v3.</p><a class="gold" target="_blank" rel="noopener noreferrer" href="https://console.cloud.google.com/apis/library/youtube.googleapis.com">Abrir YouTube Data API v3</a>
+ <p>2. No Google Auth Platform, configure a marca e o público. Em modo de teste, adicione o e-mail que administra o canal como usuário de teste. Em Acesso a dados, adicione youtube.readonly.</p>
+ <p>3. Em Clientes, crie um cliente OAuth do tipo Aplicativo da Web. Cadastre os dois endereços abaixo e copie o ID do cliente.</p>
+ <a class="gold" target="_blank" rel="noopener noreferrer" href="https://console.cloud.google.com/auth/clients">Abrir Clientes OAuth</a>
+ ${copyField('Origem JavaScript autorizada',location.origin)}`:`<p>1. Vincule o Instagram profissional à Página que você administra.</p>
+ <p>2. Em Meta for Developers, crie o app do Max e configure o Login do Facebook para a Web. Use uma conta com função no app durante os testes.</p>
+ <p>3. Habilite o login OAuth na Web, cadastre o retorno abaixo e confira as permissões pages_show_list, pages_read_engagement e instagram_basic. Copie o ID do aplicativo.</p>
+ <a class="gold" target="_blank" rel="noopener noreferrer" href="https://developers.facebook.com/apps/">Abrir Meta for Developers</a>
+ ${copyField('URL do site',new URL('./',location.href).href)}`}
+ ${copyField('URI de redirecionamento autorizada',callbackURL)}<p>Se o iPhone abrir o login em outra janela e perder a sessão, faça a conexão no Safari. O Safari e o app instalado podem usar dados separados.</p>`)
+ $('#client').onsubmit=async e=>{
+ e.preventDefault()
+ const id=$('#clientid').value.trim()
+ if(!c.valid.test(id))return toast('Confira o ID público. Não cole um segredo.')
+ if(links[p]?.id!==id)links[p]={id}
+ await saveLinks();closeModal();accounts()
+ }
+}
+function authorize(p){
+ const c=cfg[p],id=links[p]?.id
+ if(!c.valid.test(id))return configureLink(p)
+ const nonce=crypto.randomUUID()
+ sessionStorage.setItem('max.pending',JSON.stringify({id:nonce,provider:p,client:id,time:Date.now()}))
+ const params=new URLSearchParams({client_id:id,redirect_uri:callbackURL,response_type:'token',scope:c.scope,state:nonce,...(p==='google'?{prompt:'select_account consent'}:{})})
+ location.assign(c.endpoint+'?'+params)
+}
+async function finishLink(){
+ const value=sessionStorage.getItem('max.return')
+ sessionStorage.removeItem('max.return')
+ if(!value)return
+ const r=JSON.parse(value),p=r.provider
+ if(!Object.hasOwn(cfg,p)||links[p]?.id!==r.client||Date.now()-r.time>600000||!r.token)return toast('Autorização cancelada ou expirada.')
+ const duration=r.seconds>0?Math.min(r.seconds,86400):1800
+ await verifyLink(p,{id:r.client,token:r.token,until:Date.now()+duration*1000})
+}
+async function profileList(p,token){
+ const url=p==='google'?'https://www.googleapis.com/youtube/v3/channels?mine=true&part=snippet,statistics':'https://graph.facebook.com/v25.0/me/accounts?limit=100&fields=id,name,instagram_business_account%7Bid,username%7D'
+ const resp=await fetch(url,{headers:{Authorization:'Bearer '+token},cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',credentials:'omit'})
+ const d=await resp.json()
+ if(!resp.ok)throw Error(resp.status===401||d.error?.code===190?'Sessão expirada. Desconecte e autorize novamente.':'Confira se a API foi ativada e as permissões foram concedidas.')
+ return p==='google'?d.items.map(x=>({id:x.id,name:x.snippet.title,stats:x.statistics})):d.data.map(x=>({id:x.id,name:x.name,ig:x.instagram_business_account?.username,igId:x.instagram_business_account?.id}))
+}
+async function verifyLink(p,entry=links[p]){
+ if(connecting)return
+ connecting=p;accounts()
+ try{
+ const list=await profileList(p,entry.token)
+ if(!list.length)throw Error(p==='google'?'Nenhum canal encontrado. Confira a conta do YouTube.':'Nenhuma Página disponível. Confira seu acesso no Facebook.')
+ modal('Confirmar perfil',`<p>Escolha o perfil do Max para vincular a este aparelho.</p><div id="profiles"></div>`)
+ list.forEach(x=>{
+ const el=document.createElement('button');el.className='secondary'
+ el.textContent=x.name+(x.ig?' · @'+x.ig:'')+' · '+x.id
+ el.onclick=async()=>{links[p]={...entry,profile:x};await saveLinks();closeModal();accounts();toast('Perfil confirmado')}
+ $('#profiles').append(el)
+ })
+ }catch(e){toast(e instanceof TypeError?'Não foi possível consultar a rede. Confira a conexão.':e.message)}
+ finally{connecting='';if(location.hash==='#contas')accounts()}
+}
+async function disconnect(p){
+ if(!confirm('Remover do aparelho a sessão e o perfil de '+cfg[p].name+'?'))return
+ links[p]={id:links[p].id};await saveLinks();accounts()
+ modal('Acesso local removido','<p>Para revogar também a permissão no provedor, acesse as configurações da conta.</p><a class="gold" rel="noreferrer" target="_blank" href="'+cfg[p].settings+'">Gerenciar permissões</a>')
+}
+function channelStats(){
+ const profile=links.google?.profile,s=profile?.stats
+ if(!s)return
+ content.innerHTML='<div class="box"><h3>'+esc(profile.name)+'</h3><p>Última consulta ao YouTube</p>'+[['Visualizações',s.viewCount],['Inscritos',s.hiddenSubscriberCount?null:s.subscriberCount],['Vídeos públicos',s.videoCount]].map(([n,v])=>'<p class="between">'+n+'<strong class="gold">'+(v==null?'—':Number(v).toLocaleString('pt-BR'))+'</strong></p>').join('')+'<a class="secondary" href="#contas">Gerenciar conexão</a></div>'
+}
+
+boot()
