@@ -147,16 +147,75 @@ function library() {
     ),
   );
 }
-async function play(id,back=false,silent=false){
+const videoNames={br:'Brasil-EUA',hr:'Valor-da-hora',btc:'Bitcoin',fat:'Fatura',bilhao:'Bilhao'}
+let cachedVideo,requestNumber=0
+async function preparedVideo(v,silent){
+ const ref=silent?v.noMusic:v.file
+ if(!ref)throw Error('Versão indisponível')
+ if(cachedVideo?.ref===ref)return cachedVideo
+ const bytes=await asset(ref)
+ if(bytes.byteLength<12||textDec.decode(bytes.slice(4,8))!=='ftyp')throw Error('MP4 inválido')
+ const name='Max-'+(videoNames[v.id]||v.id)+(v.noMusic?(silent?'-sem-musica':'-com-musica'):'')+'.mp4'
+ const file=new File([bytes],name,{type:'video/mp4'})
+ return {ref,file,url:URL.createObjectURL(file)}
+}
+function saveControl(item,target){
+ const file=item.file
+ const anchor=document.createElement('a')
+ anchor.className='primary'
+ anchor.download=file.name
+ anchor.href=item.url
+ anchor.innerHTML=ic('download')+'Baixar MP4'
+ const note=document.createElement('small')
+ note.textContent=file.name+' · '+(file.size/1048576).toFixed(1).replace('.',',')+' MB'
+ target.append(note)
+ let share=false
+ try{share=!!navigator.share&&!!navigator.canShare?.({files:[file]})}catch{}
+ if(share){
+  const b=document.createElement('button')
+  b.className='primary'
+  b.innerHTML=ic('share-2')+'Salvar vídeo'
+  b.onclick=async()=>{
+   try{await navigator.share({files:[file]})}
+   catch(e){
+    if(e.name==='AbortError')return
+    toast('Use a opção Baixar MP4.')
+    b.replaceWith(anchor)
+   }
+  }
+  target.append(b)
+  const hint=document.createElement('small')
+  hint.textContent='No iPhone, escolha “Salvar Vídeo” para enviar ao Fotos ou “Salvar em Arquivos”.'
+  target.append(hint)
+  anchor.className='gold'
+  anchor.textContent='Baixar MP4 diretamente'
+  target.append(anchor)
+ }else target.append(anchor)
+}
+async function play(id,back=false,silent=false,downloadOnly=false){
  const v=state.videos.find(x=>x.id===id)
- const file=silent?v.noMusic:v.file
- const url=await videoURL({...v,id:file,file})
- if(!url)return
- const toggle=v.noMusic?btn(silent?'Com música':'Sem música',"play('"+id+"',"+back+","+(!silent)+")"):''
- modal(v.title,`<video playsinline autoplay controls src="${url}" poster="${v.poster}"></video>
- ${v.noMusic?'<small>Prévia sem narração · '+(silent?'Só efeitos':'Música e efeitos')+'</small>':''}
- <div class="toolbar">${toggle}<a class="secondary" download="Max-${id}${silent?'-sem-musica':''}.mp4" href="${url}">${ic('download')}Baixar MP4</a>
- ${btn('Revisar',back?'editor()':"edit('"+id+"')",'pencil','primary')}</div>`)
+ const seq=++requestNumber
+ const choices=v.noMusic?['Com música','Sem música']:['Original']
+ const nav=choices.map((label,i)=>btn(label,"play('"+id+"',"+back+","+Boolean(i)+","+downloadOnly+")",'','chip '+(i===Number(silent)?'active':''))).join('')
+ modal(downloadOnly?'Baixar vídeo':v.title,`<div class="mix-options">${nav}</div>
+ <div id="movie"></div><div id="saveVideo"><small>Preparando MP4…</small><progress></progress></div>
+ <div class="toolbar">${btn(back?'Voltar à revisão':'Revisar',back?'editor()':"edit('"+id+"')",'pencil')}</div>`)
+ const target=$('#saveVideo')
+ try{
+  const item=await preparedVideo(v,silent)
+  if(seq!==requestNumber||!target.isConnected||!dialog.open){
+   if(item!==cachedVideo)URL.revokeObjectURL(item.url)
+   return
+  }
+  if(cachedVideo&&cachedVideo!==item)URL.revokeObjectURL(cachedVideo.url)
+  cachedVideo=item
+  if(!downloadOnly)$('#movie').innerHTML=`<video playsinline autoplay controls src="${item.url}" poster="${v.poster}"></video>`
+  target.replaceChildren()
+  if(id==='bilhao')target.innerHTML='<small>Prévia sem narração</small>'
+  saveControl(item,target)
+ }catch{
+  if(target.isConnected)target.innerHTML='<p>Não foi possível preparar o MP4. Confira a conexão e toque na versão para tentar de novo.</p>'
+ }
 }
 async function fileFromEpisode(field){
  const v=draft
@@ -167,8 +226,8 @@ async function fileFromEpisode(field){
  dialog.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
 function materials(v){
- if(!v.noMusic)return ''
- return '<div class="toolbar">'+btn('Sem música',"play('"+v.id+"',true,true)")+btn('Legenda SRT',"fileFromEpisode('subtitles')")+btn('Roteiro',"fileFromEpisode('script')")+'</div>'
+ const extras=(v.subtitles?btn('Legenda SRT',"fileFromEpisode('subtitles')"):'')+(v.script?btn('Roteiro',"fileFromEpisode('script')"):'')
+ return extras?'<div class="toolbar">'+extras+'</div>':''
 }
 async function openPage(){
  await load()
@@ -206,7 +265,7 @@ function channel(n) {
       )
       .join("") +
     "</div>" +
-    `<textarea aria-label="Legenda para ${n}" rows="5" oninput="draft.copy[net]=this.value">${esc(v.copy[n])}</textarea>${n === "YouTube" ? '<label>Tags separadas por vírgulas</label><input value="' + esc(v.tags) + '" oninput="draft.tags=this.value">' : ""}<div class="toolbar">${btn("Copiar legenda", "copyText()", "copy")}<a class="secondary" href="${v.file}?save" download>${ic("download")}Baixar vídeo</a></div>`;
+    `<textarea aria-label="Legenda para ${n}" rows="5" oninput="draft.copy[net]=this.value">${esc(v.copy[n])}</textarea>${n === "YouTube" ? '<label>Tags separadas por vírgulas</label><input value="' + esc(v.tags) + '" oninput="draft.tags=this.value">' : ""}<div class="toolbar">${btn("Copiar legenda", "copyText()", "copy")}${btn("Baixar vídeo","play('"+v.id+"',true,false,true)",'download')}</div>`;
   let job = v.jobs[n];
   $("#publish").innerHTML = job
     ? `<p>${n} · ${job.state} · ${new Date(job.at * 1000).toLocaleString("pt-BR")}</p>${job.state === "fila" ? btn("Cancelar envio", "queue(true)") : ""}`
@@ -332,7 +391,7 @@ picker.onchange = async () => {
   }
 };
 const textEnc=new TextEncoder(), textDec=new TextDecoder()
-let db,key,videos=[],activeURL,activeId
+let db,key,videos=[]
 const database=()=>new Promise((ok,no)=>{
  const r=indexedDB.open('max-studio-mobile',1)
  r.onupgradeneeded=()=>r.result.createObjectStore('records')
@@ -357,7 +416,7 @@ async function openBox(name,bytes){
 }
 async function asset(name){
  if(name.startsWith('local-'))return openBox(name,await (await record(name)).arrayBuffer())
- let r=await fetch(name==='catalog.bin'?name+'?v=c5e6ddecbb74':name)
+ let r=await fetch(name==='catalog.bin'?name+'?v=47ec62b515f5':name)
  if(!r.ok)throw Error('Arquivo indisponível. Confira sua conexão.')
  return openBox(name,await r.arrayBuffer())
 }
@@ -369,17 +428,6 @@ async function populate(v){
  v.posterRef=v.poster; v.coverRef=v.cover
  for(const name of ['poster','cover'])v[name]=URL.createObjectURL(new Blob([await asset(v[name])],{type:'image/jpeg'}))
  return v
-}
-async function videoURL(v){
- if(activeId===v.id)return activeURL
- modal('Abrindo vídeo','<p>Preparando a reprodução no aparelho…</p><progress></progress>')
- try{
- const data=await asset(v.file)
- if(!dialog.open)return
- if(activeURL)URL.revokeObjectURL(activeURL)
- activeURL=URL.createObjectURL(new Blob([data],{type:'video/mp4'}));activeId=v.id
- return activeURL
- }catch{closeModal();toast('Não foi possível abrir o vídeo. Confira a conexão.')}
 }
 async function importFile(f){
  const video=document.createElement('video')
@@ -433,6 +481,15 @@ async function unlock(){
  const initial=JSON.parse(textDec.decode(await asset('catalog.bin')))
  const edits=await record('edits')
  let list=edits?JSON.parse(textDec.decode(await openBox('edits',await edits.arrayBuffer()))):initial
+ // Updates to published media should not override titles, captions or local uploads.
+ const media=new Map(initial.map(v=>[v.id,v]))
+ for(const item of list){
+  const source=media.get(item.id)
+  if(source && !item.file.startsWith('local-')){
+   item.file=source.file
+   item.noMusic=source.noMusic
+  }
+ }
  const saved=new Set(list.map(x=>x.id))
  list=[...initial.filter(x=>!saved.has(x.id)),...list]
  videos=await Promise.all(list.map(populate))

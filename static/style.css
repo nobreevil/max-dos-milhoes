@@ -722,3 +722,9 @@ body.lock main{margin:0;padding:28px 22px;display:grid;place-items:center;min-he
 #profiles{display:grid;gap:10px;margin-top:16px}
 #profiles button{padding:12px;text-align:left;justify-content:flex-start}
 dialog .row input[readonly]{flex:1;min-width:0;font-size:14px}
+.mix-options{display:flex;gap:8px;margin:0 0 12px}
+.mix-options button{flex:1;padding:0 6px}
+.mix-options .active{border-color:var(--g)}
+#saveVideo{display:grid;gap:10px;text-align:center;margin:12px 0;overflow-wrap:anywhere}
+#saveVideo progress{margin:auto}
+#movie video{max-height:42dvh}
