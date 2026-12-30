@@ -100,7 +100,7 @@ async function load() {
     case "inicio":
       content.innerHTML =
         (v
-          ? `<div class="hero"><div><div class="eyebrow">${ic("clapperboard")}${status(v).toUpperCase()}</div><h2>${v.title === "R$ 5 mil com Bitcoin sem comprar uma moeda" ? 'R$ 5 mil com Bitcoin <span class="gold">sem comprar uma moeda</span>' : esc(v.title)}</h2><div class="meta">${ic("clock-3")}${dur(v)} &nbsp;·&nbsp; 9:16 &nbsp;·&nbsp; ${v.fps} fps</div><div class="actions">${btn("Assistir", "play('" + v.id + "')", "play", "primary")}${btn("Revisar vídeo", "edit('" + v.id + "')", "pencil")}</div></div></div>`
+          ? `<div class="hero"><div><div class="eyebrow">${ic("clapperboard")}${status(v).toUpperCase()}</div><h2>${v.title === "R$ 5 mil com Bitcoin sem comprar uma moeda" ? 'R$ 5 mil com Bitcoin <span class="gold">sem comprar uma moeda</span>' : (v.id==="bilhao" ? 'Cadê os <span class="gold">R$ 50 milhões?</span>' : esc(v.title))}</h2><div class="meta">${ic("clock-3")}${dur(v)} &nbsp;·&nbsp; 9:16 &nbsp;·&nbsp; ${v.fps} fps</div><div class="actions">${btn("Assistir", "play('" + v.id + "')", "play", "primary")}${btn("Revisar vídeo", "edit('" + v.id + "')", "pencil")}</div></div></div>`
           : "") +
         '<div class="between section"><h2>Vídeos recentes</h2><a class="gold" href="#biblioteca">Ver todos</a></div>' +
         grid(vs.slice(0, 4)) +
@@ -147,13 +147,33 @@ function library() {
     ),
   );
 }
-async function play(id, back = false) {
-  let v = state.videos.find((x) => x.id === id);
-  let url=await videoURL(v); if(!url)return;
-  modal(
-    v.title,
-    `<video playsinline autoplay controls src="${url}" poster="${v.poster}"></video><div class="toolbar"><a class="secondary" download="Max-${v.id}.mp4" href="${url}">${ic("download")}Baixar MP4</a>${btn("Revisar", back ? "editor()" : "edit('" + id + "')", "pencil", "primary")}</div>`,
-  );
+async function play(id,back=false,silent=false){
+ const v=state.videos.find(x=>x.id===id)
+ const file=silent?v.noMusic:v.file
+ const url=await videoURL({...v,id:file,file})
+ if(!url)return
+ const toggle=v.noMusic?btn(silent?'Com música':'Sem música',"play('"+id+"',"+back+","+(!silent)+")"):''
+ modal(v.title,`<video playsinline autoplay controls src="${url}" poster="${v.poster}"></video>
+ ${v.noMusic?'<small>Prévia sem narração · '+(silent?'Só efeitos':'Música e efeitos')+'</small>':''}
+ <div class="toolbar">${toggle}<a class="secondary" download="Max-${id}${silent?'-sem-musica':''}.mp4" href="${url}">${ic('download')}Baixar MP4</a>
+ ${btn('Revisar',back?'editor()':"edit('"+id+"')",'pencil','primary')}</div>`)
+}
+async function fileFromEpisode(field){
+ const v=draft
+ const data=await asset(v[field])
+ const a=document.createElement('a')
+ a.download='Max-'+v.id+(field==='script'?'.txt':'.srt')
+ a.href=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}))
+ dialog.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+function materials(v){
+ if(!v.noMusic)return ''
+ return '<div class="toolbar">'+btn('Sem música',"play('"+v.id+"',true,true)")+btn('Legenda SRT',"fileFromEpisode('subtitles')")+btn('Roteiro',"fileFromEpisode('script')")+'</div>'
+}
+async function openPage(){
+ await load()
+ const id=location.hash.slice(7)
+ if(location.hash.startsWith('#video-')&&videos.some(x=>x.id===id))edit(id)
 }
 function edit(id, n = "Instagram") {
   draft = structuredClone(state.videos.find((x) => x.id === id));
@@ -165,7 +185,7 @@ function editor() {
   modal(
     "Revisar vídeo",
     `<div class="row"><img class="smallpic" src="${v.poster}"><div><h3>${dur(v)} · ${v.fps} fps</h3><a class="gold" download="Max-${v.id}.jpg" href="${v.cover}">Baixar capa</a></div>${btn("Assistir", "play('" + v.id + "',true)", "play")}</div>
- <label>Título do vídeo</label><input maxlength="100" value="${esc(v.title)}" oninput="draft.title=this.value">
+ ${materials(v)}<label>Título do vídeo</label><input maxlength="100" value="${esc(v.title)}" oninput="draft.title=this.value">
  <div id="network"></div>
  <label>Data no calendário · horário local</label><input type="datetime-local" value="${esc(v.plan)}" oninput="draft.plan=this.value"><small>Planejar uma data não publica o vídeo.</small>
  <label>Notas de revisão</label><textarea rows="2" placeholder="O que precisa mudar?" oninput="draft.notes=this.value">${esc(v.notes)}</textarea>
@@ -186,7 +206,7 @@ function channel(n) {
       )
       .join("") +
     "</div>" +
-    `<textarea aria-label="Legenda para ${n}" rows="5" oninput="draft.copy[net]=this.value">${esc(v.copy[n])}</textarea>${n === "YouTube" ? '<label>Tags separadas por vírgulas</label><input value="' + esc(v.tags) + '" oninput="draft.tags=this.value">' : ""}<div class="toolbar">${btn("Copiar legenda", "copyText()", "copy")}${btn('Abrir vídeo',"play('"+v.id+"',true)",'video')}</div>`;
+    `<textarea aria-label="Legenda para ${n}" rows="5" oninput="draft.copy[net]=this.value">${esc(v.copy[n])}</textarea>${n === "YouTube" ? '<label>Tags separadas por vírgulas</label><input value="' + esc(v.tags) + '" oninput="draft.tags=this.value">' : ""}<div class="toolbar">${btn("Copiar legenda", "copyText()", "copy")}<a class="secondary" href="${v.file}?save" download>${ic("download")}Baixar vídeo</a></div>`;
   let job = v.jobs[n];
   $("#publish").innerHTML = job
     ? `<p>${n} · ${job.state} · ${new Date(job.at * 1000).toLocaleString("pt-BR")}</p>${job.state === "fila" ? btn("Cancelar envio", "queue(true)") : ""}`
@@ -337,7 +357,7 @@ async function openBox(name,bytes){
 }
 async function asset(name){
  if(name.startsWith('local-'))return openBox(name,await (await record(name)).arrayBuffer())
- let r=await fetch(name)
+ let r=await fetch(name==='catalog.bin'?name+'?v=c5e6ddecbb74':name)
  if(!r.ok)throw Error('Arquivo indisponível. Confira sua conexão.')
  return openBox(name,await r.arrayBuffer())
 }
@@ -413,12 +433,14 @@ async function unlock(){
  const initial=JSON.parse(textDec.decode(await asset('catalog.bin')))
  const edits=await record('edits')
  let list=edits?JSON.parse(textDec.decode(await openBox('edits',await edits.arrayBuffer()))):initial
+ const saved=new Set(list.map(x=>x.id))
+ list=[...initial.filter(x=>!saved.has(x.id)),...list]
  videos=await Promise.all(list.map(populate))
  await record('key',key)
  await readLinks()
  document.body.classList.remove('lock')
- window.onhashchange=()=>{closeModal();window.scrollTo(0,0);load()}
- await load()
+ window.onhashchange=()=>{closeModal();window.scrollTo(0,0);openPage()}
+ await openPage()
  await finishLink()
 }
 async function boot(){
