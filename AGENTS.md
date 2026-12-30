@@ -8,6 +8,13 @@ Leia este arquivo e DIRECAO.md antes de criar ou revisar qualquer episódio. Apl
 2. **Retenção até a resposta.** Anote a pergunta que mantém cada trecho vivo. Cada plano precisa mudar a situação, dar uma pista, contrariar uma expectativa ou entregar a resposta. Faça o Max reagir à descoberta. Corte repetições, tabelas paradas e pausas para explicar a fórmula. Dê a resposta prometida com tempo para entender. Acompanhe a retenção real depois da publicação quando houver dados.
 3. **Loop de imagem, fala e som.** Escreva a última frase junto da primeira. A última ação precisa continuar no primeiro quadro, com direção, velocidade, pose, escala, luz e foco compatíveis. Faça a trilha e a ambiência atravessarem a emenda sem estalo ou silêncio. Sem despedida, tela final ou pedido de compartilhamento na emenda. Assista a três voltas seguidas nas duas mixagens antes de aprovar.
 
+## Retenção e crescimento em todos os episódios
+
+- Revise os primeiros 10 segundos separadamente. Depois do gancho inicial, entregue uma pista concreta ou uma virada antes que a curiosidade esfrie.
+- Marque no roteiro os microganchos e o que cada um revela. Renove a curiosidade com as decisões do Max e suas consequências. Resolva a pergunta central antes do loop.
+- Identifique qual descoberta alguém enviaria a outra pessoa e por quê. Dê um motivo concreto para acompanhar a próxima história do Max sem interromper a emenda com pedidos de engajamento.
+- Depois da publicação, compare os resultados com as [metas internas do canal](DIRECAO.md#metas-internas-do-canal) e use a maior queda de retenção para orientar o próximo roteiro.
+
 ## Bloqueios de qualidade
 
 - **60 fps obrigatórios em todos os vídeos.** Renderize a animação em 60 fps nativos e exporte todas as versões a 60 fps constantes (CFR). Não duplique quadros para atingir a taxa. Confira a cadência do MP4 antes da entrega.

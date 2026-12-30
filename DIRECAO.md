@@ -34,9 +34,25 @@ Proposta de montagem para testar, ainda sem gravação. Dados de 2025, salário 
 | Resposta | “E o iPhone 17? Lá, 14 jornadas. Aqui, 145. Dez vezes e meia o tempo.” | Max compara o relógio e o telefone. Dar tempo para ler. A razão usa valores antes do arredondamento. |
 | Emenda | “Agora imagina bater o ponto por…” → “145 dias de trabalho por um celular?” | A mão começa o giro do primeiro plano. Dividir uma única tomada entre fim e início. |
 
+## Metas internas do canal
+
+Use estas metas para avaliar os Reels depois da publicação. São hipóteses de trabalho do canal, sem garantia de alcance. Compare episódios da mesma plataforma com tempo de publicação semelhante.
+
+| Indicador | Meta |
+|---|---|
+| Taxa de Reels pulados | Abaixo de 25% |
+| Retenção média estimada (tempo médio assistido dividido pela duração) | Acima de 50% |
+| Retenção no último segundo do gráfico | Acima de 30% |
+| Taxa de compartilhamentos | Acima de 1% |
+| Taxa de curtidas | Acima de 5% |
+
+Registre também salvamentos e seguidores atribuídos ao vídeo. Use as taxas exibidas pela plataforma quando disponíveis. Se faltar um indicador, marque-o como indisponível. Localize a maior queda nos primeiros 10 segundos, anote a fala e a ação naquele instante e escolha uma mudança para testar no próximo episódio.
+
 ## Conferência da exportação
 
 - [ ] Registrar primeira fala, pergunta central, pistas, resposta e última fala antes da síntese de voz.
+- [ ] Rever os primeiros 10 segundos com e sem som. Identificar a primeira descoberta e marcar cada microgancho com sua consequência.
+- [ ] Explicar quem compartilharia a descoberta, com quem e por quê. Registrar o motivo para acompanhar a próxima história sem sacrificar a resposta atual nem o loop.
 - [ ] Gerar um instante novo de animação por quadro. A 60 fps, três segundos exigem 180 quadros distintos. Se faltar material, reanimar no tempo correto ou encurtar o plano.
 - [ ] Inspecionar os cortes quadro a quadro e assistir em velocidade normal. Conferir também a emenda sem áudio e depois ouvindo sem olhar.
 - [ ] Revisar voz Lilson do ElevenLabs em português brasileiro, com presença, pausas naturais, valores e nomes inteligíveis. Baixar a trilha sob a fala. Usar áudio autorizado.
