@@ -416,7 +416,7 @@ async function openBox(name,bytes){
 }
 async function asset(name){
  if(name.startsWith('local-'))return openBox(name,await (await record(name)).arrayBuffer())
- let r=await fetch(name==='catalog.bin'?name+'?v=47ec62b515f5':name)
+ let r=await fetch(name==='catalog.bin'?name+'?v=c19f65a49742':name)
  if(!r.ok)throw Error('Arquivo indisponível. Confira sua conexão.')
  return openBox(name,await r.arrayBuffer())
 }

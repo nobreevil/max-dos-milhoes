@@ -1,6 +1,6 @@
-const cacheName = 'max-studio-e99166de9472'
+const cacheName = 'max-studio-8589258ba054'
 const entries=['./','./index.html','./contas.html']
-const files=[...entries,'./manifest.webmanifest','./static/Manrope.ttf','./static/style.css?v=e99166de9472','./static/app.js?v=e99166de9472','./static/icons.js?v=e99166de9472','./static/icon.jpg','./static/max.jpg','./icon180.png','./icon192.png','./icon512.png','./catalog.bin?v=47ec62b515f5']
+const files=[...entries,'./manifest.webmanifest','./static/Manrope.ttf','./static/style.css?v=8589258ba054','./static/app.js?v=8589258ba054','./static/icons.js?v=8589258ba054','./static/icon.jpg','./static/max.jpg','./icon180.png','./icon192.png','./icon512.png','./catalog.bin?v=c19f65a49742']
 const urlOf=f=>new URL(f,self.registration.scope).href
 self.oninstall=e=>e.waitUntil((async()=>{
  const cache=await caches.open(cacheName)
