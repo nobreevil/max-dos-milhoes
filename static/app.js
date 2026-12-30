@@ -422,7 +422,14 @@ async function unlock(){
  await finishLink()
 }
 async function boot(){
- if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})
+ if(location.pathname.endsWith('/contas.html')&&!location.hash)history.replaceState(null,'','#contas')
+ if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
+   const refresh=()=>{if(!document.hidden)reg.update().catch(()=>{})}
+   document.addEventListener('visibilitychange',refresh)
+   window.addEventListener('pageshow',refresh)
+  }).catch(()=>{})
+ }
  try{
  db=await database();key=await record('key')
  if(key)await unlock();else locked()
