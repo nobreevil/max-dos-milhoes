@@ -41,3 +41,4 @@ Proposta de montagem para testar, ainda sem gravação. Dados de 2025, salário 
 - [ ] Inspecionar os cortes quadro a quadro e assistir em velocidade normal. Conferir também a emenda sem áudio e depois ouvindo sem olhar.
 - [ ] Revisar voz Lilson do ElevenLabs em português brasileiro, com presença, pausas naturais, valores e nomes inteligíveis. Baixar a trilha sob a fala. Usar áudio autorizado.
 - [ ] Entregar MP4 vertical 1080 × 1920, 60 fps constantes (CFR), H.264 e AAC. Conferir com e sem música, narração e efeitos preservados. Separar capa, legenda e fontes.
+- [ ] Incluir os textos de publicação separados por YouTube, TikTok e Instagram conforme AGENTS.md.

@@ -16,3 +16,13 @@ Leia este arquivo e DIRECAO.md antes de criar ou revisar qualquer episódio. Apl
 - Proibida a etiqueta preta arredondada com contorno dourado do episódio Brasil × EUA. Evitar também cards genéricos, excesso de texto, dados sobre o rosto e números rasterizados em baixa resolução.
 - Verificar fonte, período, unidade e arredondamento das comparações. Distinguir hipótese de fato. Gravar a narração final no ElevenLabs após fechar o roteiro. Manter a voz de referência e revisar a pronúncia.
 - Não declarar aprovado sem conferir o MP4 exportado. Informar o que faltou verificar. Não publicar em redes sociais sem pedido.
+
+## Textos de publicação por plataforma
+
+Em toda entrega de vídeo, inclusive revisões, inclua na resposta três seções separadas, nesta ordem, com os textos finais em português do Brasil prontos para copiar. Adapte o gancho e o tamanho à plataforma e use apenas os campos do formato escolhido.
+
+- **YouTube Shorts** — título, descrição com hashtags e tags de busca separadas por vírgulas, em campo próprio.
+- **TikTok** — legenda curta com gancho e hashtags no mesmo bloco.
+- **Instagram Reels** — legenda com abertura, contexto e hashtags no mesmo bloco.
+
+Preserve em cada versão as ressalvas necessárias para entender a história e os números. Se houver arquivo de legendas sincronizadas (SRT), entregue-o separadamente dos textos de publicação.
