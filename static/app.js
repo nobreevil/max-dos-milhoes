@@ -475,6 +475,7 @@ async function saveLinks(){
 async function readLinks(){
  const encrypted=await record('linked-profiles')
  if(encrypted) links=JSON.parse(textDec.decode(await openBox('linked-profiles',await encrypted.arrayBuffer())))
+ if(!links.google?.id)links.google={id:'159592249416-e9u25oh83m24b6nnbpfvf0vv4kc1bbhe.apps.googleusercontent.com'}
 }
 function accounts(){
  content.innerHTML=Object.keys(cfg).map(p=>{
