@@ -3,6 +3,9 @@ import csv
 import sys
 from math import isfinite
 
+FPS = 60
+
+
 def verificar(arquivo):
     falhas = 0
     with open(arquivo, encoding="utf8") as entrada:
@@ -12,7 +15,10 @@ def verificar(arquivo):
             if not all(map(isfinite, (inicio, fim, fps, origens))) or not (
                 0 <= inicio < fim and fps > 0 and origens.is_integer() and origens > 0):
                 raise ValueError(f"Linha {linha} inválida")
-            total = round(fim*fps) - round(inicio*fps)
+            if fps != FPS:
+                falhas += 1
+                print(f"Linha {linha} · {fps:g} fps. O projeto exige {FPS} fps.")
+            total = round(fim*FPS) - round(inicio*FPS)
             if total <= 0:
                 raise ValueError(f"Plano vazio na linha {linha}")
             if origens < total:

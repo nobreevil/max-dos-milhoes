@@ -37,7 +37,7 @@ Proposta de montagem para testar, ainda sem gravação. Dados de 2025, salário 
 ## Conferência da exportação
 
 - [ ] Registrar primeira fala, pergunta central, pistas, resposta e última fala antes da síntese de voz.
-- [ ] Gerar um instante novo de animação por quadro. Para 24 fps, três segundos exigem 72 amostras. Se faltar material, reanimar no tempo correto ou encurtar o plano.
+- [ ] Gerar um instante novo de animação por quadro. A 60 fps, três segundos exigem 180 quadros distintos. Se faltar material, reanimar no tempo correto ou encurtar o plano.
 - [ ] Inspecionar os cortes quadro a quadro e assistir em velocidade normal. Conferir também a emenda sem áudio e depois ouvindo sem olhar.
 - [ ] Revisar voz Lilson do ElevenLabs em português brasileiro, com presença, pausas naturais, valores e nomes inteligíveis. Baixar a trilha sob a fala. Usar áudio autorizado.
-- [ ] Entregar MP4 vertical 1080 × 1920, taxa constante, H.264 e AAC. Conferir com e sem música, narração e efeitos preservados. Separar capa, legenda e fontes.
+- [ ] Entregar MP4 vertical 1080 × 1920, 60 fps constantes (CFR), H.264 e AAC. Conferir com e sem música, narração e efeitos preservados. Separar capa, legenda e fontes.

@@ -10,6 +10,7 @@ Leia este arquivo e DIRECAO.md antes de criar ou revisar qualquer episódio. Apl
 
 ## Bloqueios de qualidade
 
+- **60 fps obrigatórios em todos os vídeos.** Renderize a animação em 60 fps nativos e exporte todas as versões a 60 fps constantes (CFR). Não duplique quadros para atingir a taxa. Confira a cadência do MP4 antes da entrega.
 - Animação 3D real em Three.js. Preserve a identidade do Max. Não estique tomadas repetindo quadros, nem disfarce foto parada com zoom. Não corte entre poses incompatíveis no mesmo enquadramento.
 - Reprovar olhos atravessando a cabeça, brilho vazando, objetos flutuando, sombra ausente, reflexo incoerente, serrilhado ou câmera tremendo.
 - Proibida a etiqueta preta arredondada com contorno dourado do episódio Brasil × EUA. Evitar também cards genéricos, excesso de texto, dados sobre o rosto e números rasterizados em baixa resolução.
