@@ -2,11 +2,12 @@
 
 Leia este arquivo e DIRECAO.md antes de criar ou revisar qualquer episódio. Aplique as regras a cada nova versão, inclusive quando mudar o tema. Registre as respostas no roteiro de produção.
 
-## Três condições para entregar
+## Quatro condições para entregar
 
 1. **Gancho forte desde o primeiro quadro.** Escreva a fala exata e descreva a ação que já está acontecendo. Nos primeiros dois segundos, mostre um conflito, uma consequência ou um valor que desperte uma pergunta específica. Corte saudações, vinheta, lista de produtos e explicação do método na abertura. Teste com e sem som.
 2. **Retenção até a resposta.** Anote a pergunta que mantém cada trecho vivo. Cada plano precisa mudar a situação, dar uma pista, contrariar uma expectativa ou entregar a resposta. Faça o Max reagir à descoberta. Corte repetições, tabelas paradas e pausas para explicar a fórmula. Dê a resposta prometida com tempo para entender. Acompanhe a retenção real depois da publicação quando houver dados.
 3. **Loop de imagem, fala e som.** Escreva a última frase junto da primeira. A última ação precisa continuar no primeiro quadro, com direção, velocidade, pose, escala, luz e foco compatíveis. Faça a trilha e a ambiência atravessarem a emenda sem estalo ou silêncio. Sem despedida, tela final ou pedido de compartilhamento na emenda. Assista a três voltas seguidas nas duas mixagens antes de aprovar.
+4. **Ensinar pelo menos um termo em todo vídeo.** Mostre o conceito em ação, explique com palavras simples e só então diga o nome correto na narração. Mostre como o Max usa a descoberta para tomar uma decisão. Registre no roteiro a cena e a fala exata que nomeia o conceito.
 
 ## Retenção e crescimento em todos os episódios
 

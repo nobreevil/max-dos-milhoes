@@ -27,6 +27,12 @@ Uma ideia por enquadramento. Planeje espaço negativo antes de posicionar a câm
 
 No plano do Corolla, a chave gira, o painel acende e revela “US$ 24.575”. Ao mudar de preço para trabalho, a câmera acompanha o ponteiro e o destaque passa a “424 jornadas”. Evite empilhar título, preço, dias e transcrição da mesma informação.
 
+## Como ensinar um termo em cada episódio
+
+Escolha um termo que ajude a resolver o conflito da história. Primeiro deixe o público perceber o que aconteceu. Na hora da descoberta, dê nome ao fenômeno em uma frase natural. Use a ação seguinte para mostrar onde esse conhecimento faz diferença. Mantenha a legenda discreta e a cena em movimento.
+
+Por exemplo, Max aplica R$ 100 a 10% ao ano, sem impostos ou taxas nesta simulação. No primeiro ano, o saldo chega a R$ 110. No segundo, ele espera ganhar mais R$ 10 e recebe R$ 11. A narração acompanha a surpresa. “Aquele real a mais veio dos juros que o Max ganhou no primeiro ano. Os juros também renderam juros. Isso se chama juros compostos.” Max decide manter os rendimentos aplicados para que continuem rendendo.
+
 ## Exemplo de roteiro revisado • Brasil × EUA
 
 Proposta de montagem para testar, ainda sem gravação. Dados de 2025, salário mínimo bruto por hora, piso federal nos EUA, jornadas de oito horas. Exiba esse contexto ao longo dos planos. As versões do Corolla e impostos locais diferem entre países.
@@ -57,6 +63,7 @@ Registre também salvamentos e seguidores atribuídos ao vídeo. Use as taxas ex
 ## Conferência da exportação
 
 - [ ] Registrar primeira fala, pergunta central, pistas, resposta e última fala antes da síntese de voz.
+- [ ] Conferir se a cena explica o conceito antes de a voz dizer o nome e se a decisão do Max mostra como usá-lo. A ideia precisa ficar clara mesmo sem ler a legenda.
 - [ ] Rever os primeiros 10 segundos com e sem som. Identificar a primeira descoberta e marcar cada microgancho com sua consequência.
 - [ ] Explicar quem compartilharia a descoberta, com quem e por quê. Registrar o motivo para acompanhar a próxima história sem sacrificar a resposta atual nem o loop.
 - [ ] Gerar um instante novo de animação por quadro. A 60 fps, três segundos exigem 180 quadros distintos. Se faltar material, reanimar no tempo correto ou encurtar o plano.
