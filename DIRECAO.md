@@ -58,3 +58,9 @@ Registre também salvamentos e seguidores atribuídos ao vídeo. Use as taxas ex
 - [ ] Revisar voz Lilson do ElevenLabs em português brasileiro, com presença, pausas naturais, valores e nomes inteligíveis. Baixar a trilha sob a fala. Usar áudio autorizado.
 - [ ] Entregar MP4 vertical 1080 × 1920, 60 fps constantes (CFR), H.264 e AAC. Conferir com e sem música, narração e efeitos preservados. Separar capa, legenda e fontes.
 - [ ] Incluir os textos de publicação separados por YouTube, TikTok e Instagram conforme AGENTS.md.
+
+## Identidade visual de cada história
+
+Antes de modelar, compare o novo storyboard com os episódios anteriores. Preserve a silhueta do Max, o moletom, as expressões e a voz. Escolha para cada história um local, uma ação física e um objeto que expliquem a virada. Varie também as lentes, a luz, os materiais, o figurino dos demais personagens e a composição do texto. Teste três quadros sem legenda. Se parecerem cenas de um episódio anterior, refaça a direção de arte antes de renderizar.
+
+Evite usar como solução padrão os prédios noturnos, o piso espelhado, a chave dourada, o cofre, o relógio e as pilhas de moedas. Em “O milionário que parecia pobre”, a história passa por um palco art déco, um leilão no litoral, um banco e uma oficina. O martelo de leilão, o extrato e o contador mecânico pertencem a essa história. Escolha outra linguagem visual para a próxima. Dentro do episódio, repetir uma tomada faz sentido quando uma pista ganha novo significado ou quando o final volta à abertura.
