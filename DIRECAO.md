@@ -8,6 +8,12 @@ Luz principal quente lateral, preenchimento suave e recorte frio para separar o 
 
 Comece cada plano com uma intenção. Aproxime a câmera para revelar um detalhe, acompanhe a mão ou mude o foco para mostrar a consequência. Respeite o eixo e a direção do movimento. Combine pose, posição dos objetos e velocidade antes de cortar. Em um mesmo gesto, prefira um plano contínuo.
 
+### Fotografia noturna do canal
+
+Use a edição noturna de “O milionário que parecia pobre” como referência de exposição e contraste. O padrão é uma imagem escura com pontos de luz motivados pela cena. Escolha em cada ambiente uma fonte quente lateral para rosto e metais e outra fria para desenhar o contorno do Max. Mantenha o tecido visível no lado sombreado. Preserve o tom âmbar dos olhos e controle a luz refletida nos óculos, verniz e vidro. Refaça a iluminação junto com o cenário quando a hora do dia mudar.
+
+Teste um plano aberto, um rosto em movimento e um detalhe do objeto principal em tela pequena. Confira a leitura das legendas tanto sobre luzes quanto sobre sombras. Use foco seletivo para separar os planos e verifique se o brilho de faróis e os reflexos acompanham os objetos. Prefira renderizar acima da resolução de entrega e reduzir para 1080 × 1920 com antialiasing.
+
 ## Números e texto
 
 | Elemento | Direção |
