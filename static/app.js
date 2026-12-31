@@ -147,7 +147,7 @@ function library() {
     ),
   );
 }
-const videoNames={br:'Brasil-EUA',hr:'O-Aumento',milionario:'Milionario',btc:'Bitcoin',fat:'Fatura',bilhao:'Bilhao'}
+const videoNames={fabrica:'Fabrica',br:'Brasil-EUA',hr:'O-Aumento',milionario:'Milionario',btc:'Bitcoin',fat:'Fatura',bilhao:'Bilhao'}
 let cachedVideo,requestNumber=0
 async function preparedVideo(v,silent){
  const ref=silent?v.noMusic:v.file
@@ -212,7 +212,6 @@ async function play(id,back=false,silent=false,downloadOnly=false){
   cachedVideo=item
   if(!downloadOnly)$('#movie').innerHTML=`<video playsinline autoplay controls src="${item.url}" poster="${v.poster}"></video>`
   target.replaceChildren()
-  if(id==='bilhao')target.innerHTML='<small>Prévia sem narração</small>'
   saveControl(item,target)
  }catch{
   if(target.isConnected)target.innerHTML='<p>Não foi possível preparar o MP4. Confira a conexão e toque na versão para tentar de novo.</p>'
@@ -556,7 +555,7 @@ async function openBox(name,bytes){
 }
 async function asset(name){
  if(name.startsWith('local-'))return openBox(name,await (await record(name)).arrayBuffer())
- let r=await fetch(name==='catalog.bin'?name+'?v=1742d64dfa1e':name)
+ let r=await fetch(name==='catalog.bin'?name+'?v=45e1dac4716d':name)
  if(!r.ok)throw Error('Arquivo indisponível. Confira sua conexão.')
  return openBox(name,await r.arrayBuffer())
 }
