@@ -265,13 +265,15 @@ function showCover(id,back=false){
    try{await saveList()}catch(err){videos[idx]=v;throw err}
    if(draft?.id===id)for(const k of ['poster','cover','posterRef','coverRef'])draft[k]=next[k]
    await load()
-   URL.revokeObjectURL(v.cover);URL.revokeObjectURL(v.poster)
+   coverFiles.delete(v.cover);URL.revokeObjectURL(v.cover);URL.revokeObjectURL(v.poster)
    showCover(id,back);toast('Capa salva neste aparelho.')
   }catch{toast('Não consegui salvar. Tente uma foto JPG ou PNG.')}
   finally{URL.revokeObjectURL(img.src)}
  }
  if(!navigator.share||!navigator.canShare)return
- fetch(v.cover).then(r=>r.blob()).then(blob=>{
+ try{
+  const blob=coverFiles.get(v.cover)
+  if(!blob)return
   const file=new File([blob],name,{type:'image/jpeg'})
   if(!navigator.canShare({files:[file]}))return
   const a=target.querySelector('a')
@@ -282,7 +284,7 @@ function showCover(id,back=false){
    catch(e){if(e.name!=='AbortError')toast('Use a opção Baixar capa.')}
   }
   a.className='gold';a.before(b)
- }).catch(()=>{})
+ }catch{}
 }
 function edit(id, n = "Instagram") {
   draft = structuredClone(state.videos.find((x) => x.id === id));
@@ -514,6 +516,7 @@ async function importFile(f,replacing=null){
   const before=videos
   videos=[item,...videos.filter(v=>v.id!==id)]
   try{await saveList()}catch(e){videos=before;throw e}
+  if(replacing){coverFiles.delete(replacing.cover);URL.revokeObjectURL(replacing.cover);URL.revokeObjectURL(replacing.poster)}
   return item
  }finally{URL.revokeObjectURL(video.src)}
 }
@@ -561,9 +564,14 @@ async function saveList(){
  const list=videos.map(v=>({...v,cover:v.coverRef,poster:v.posterRef}))
  await record('edits',await seal('edits',textEnc.encode(JSON.stringify(list))))
 }
+const coverFiles=new Map()
 async function populate(v){
  v.posterRef=v.poster; v.coverRef=v.cover
- for(const name of ['poster','cover'])v[name]=URL.createObjectURL(new Blob([await asset(v[name])],{type:'image/jpeg'}))
+ const image=async ref=>new Blob([await asset(ref)],{type:'image/jpeg'})
+ const full=await image(v.coverRef)
+ v.cover=URL.createObjectURL(full)
+ coverFiles.set(v.cover,full)
+ v.poster=URL.createObjectURL(await image(v.posterRef))
  return v
 }
 async function api(path,data){
