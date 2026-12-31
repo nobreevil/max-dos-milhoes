@@ -147,7 +147,7 @@ function library() {
     ),
   );
 }
-const videoNames={br:'Brasil-EUA',hr:'Valor-da-hora',btc:'Bitcoin',fat:'Fatura',bilhao:'Bilhao'}
+const videoNames={br:'Brasil-EUA',hr:'O-Aumento',milionario:'Milionario',btc:'Bitcoin',fat:'Fatura',bilhao:'Bilhao'}
 let cachedVideo,requestNumber=0
 async function preparedVideo(v,silent){
  const ref=silent?v.noMusic:v.file
@@ -196,8 +196,9 @@ async function play(id,back=false,silent=false,downloadOnly=false){
  const v=state.videos.find(x=>x.id===id)
  const seq=++requestNumber
  const choices=v.noMusic?['Com música','Sem música']:['Original']
+ const coverTab=btn('Capa',"showCover('"+id+"',"+back+")",'','chip')
  const nav=choices.map((label,i)=>btn(label,"play('"+id+"',"+back+","+Boolean(i)+","+downloadOnly+")",'','chip '+(i===Number(silent)?'active':''))).join('')
- modal(downloadOnly?'Baixar vídeo':v.title,`<div class="mix-options">${nav}</div>
+ modal(downloadOnly?'Baixar vídeo':v.title,`<div class="mix-options">${nav}${coverTab}</div>
  <div id="movie"></div><div id="saveVideo"><small>Preparando MP4…</small><progress></progress></div>
  <div class="toolbar">${btn(back?'Voltar à revisão':'Revisar',back?'editor()':"edit('"+id+"')",'pencil')}</div>`)
  const target=$('#saveVideo')
@@ -227,12 +228,61 @@ async function fileFromEpisode(field){
 }
 function materials(v){
  const extras=(v.subtitles?btn('Legenda SRT',"fileFromEpisode('subtitles')"):'')+(v.script?btn('Roteiro',"fileFromEpisode('script')"):'')
- return extras?'<div class="toolbar">'+extras+'</div>':''
+ const local=v.file.startsWith('local-')?`<button class="secondary" onclick="document.getElementById('replaceVideo').click()">Atualizar vídeo</button><input hidden type="file" accept="video/*" id="replaceVideo" onchange="replaceLocal(this)">`:''
+ return '<div class="toolbar">'+extras+local+'</div>'
 }
 async function openPage(){
  await load()
- const id=location.hash.slice(7)
+ const id=canonical(location.hash.slice(7))
  if(location.hash.startsWith('#video-')&&videos.some(x=>x.id===id))edit(id)
+}
+
+function showCover(id,back=false){
+ const v=videos.find(item=>item.id===id)
+ const name='Capa-'+(videoNames[id]||id)+'.jpg'
+ const more=back?'editor()':"edit('"+id+"')"
+ modal('Capa do vídeo',`<div class="cover-view">
+ <img src="${v.cover}" alt="Capa de ${esc(v.title)}">
+ <small>JPG · 1080 × 1920</small>
+ <a class="primary" href="${v.cover}" download="${name}">${ic("download")}Baixar capa</a>
+ <div class="toolbar"><button class="secondary" onclick="document.getElementById('imagePicker').click()">Trocar capa</button>
+ ${btn('Voltar',more)}</div>
+ <input type="file" hidden id="imagePicker" accept="image/*">
+ <small>A troca de capa fica salva neste aparelho. A imagem será recortada em 9:16.</small></div>`)
+ const target=$('.cover-view')
+ $('#imagePicker').onchange=async e=>{
+  const file=e.target.files[0]
+  if(!file)return
+  const img=new Image()
+  img.src=URL.createObjectURL(file)
+  try{
+   await img.decode()
+   const refs=await makeCover(img,img.naturalWidth,img.naturalHeight)
+   const next=await populate({...v,...refs})
+   const idx=videos.indexOf(v)
+   if(idx===-1||!target.isConnected)return
+   videos[idx]=next
+   try{await saveList()}catch(err){videos[idx]=v;throw err}
+   if(draft?.id===id)for(const k of ['poster','cover','posterRef','coverRef'])draft[k]=next[k]
+   await load()
+   URL.revokeObjectURL(v.cover);URL.revokeObjectURL(v.poster)
+   showCover(id,back);toast('Capa salva neste aparelho.')
+  }catch{toast('Não consegui salvar. Tente uma foto JPG ou PNG.')}
+  finally{URL.revokeObjectURL(img.src)}
+ }
+ if(!navigator.share||!navigator.canShare)return
+ fetch(v.cover).then(r=>r.blob()).then(blob=>{
+  const file=new File([blob],name,{type:'image/jpeg'})
+  if(!navigator.canShare({files:[file]}))return
+  const a=target.querySelector('a')
+  const b=document.createElement('button')
+  b.className='primary';b.innerHTML=ic('share-2')+'Salvar capa'
+  b.onclick=async()=>{
+   try{await navigator.share({files:[file]})}
+   catch(e){if(e.name!=='AbortError')toast('Use a opção Baixar capa.')}
+  }
+  a.className='gold';a.before(b)
+ }).catch(()=>{})
 }
 function edit(id, n = "Instagram") {
   draft = structuredClone(state.videos.find((x) => x.id === id));
@@ -243,7 +293,7 @@ function editor() {
   let v = draft;
   modal(
     "Revisar vídeo",
-    `<div class="row"><img class="smallpic" src="${v.poster}"><div><h3>${dur(v)} · ${v.fps} fps</h3><a class="gold" download="Max-${v.id}.jpg" href="${v.cover}">Baixar capa</a></div>${btn("Assistir", "play('" + v.id + "',true)", "play")}</div>
+    `<div class="row"><img class="smallpic" src="${v.poster}"><div><h3>${dur(v)} · ${v.fps} fps</h3>${btn('Ver capa',"showCover('"+v.id+"',true)",'','gold')}</div>${btn("Assistir", "play('" + v.id + "',true)", "play")}</div>
  ${materials(v)}<label>Título do vídeo</label><input maxlength="100" value="${esc(v.title)}" oninput="draft.title=this.value">
  <div id="network"></div>
  <label>Data no calendário · horário local</label><input type="datetime-local" value="${esc(v.plan)}" oninput="draft.plan=this.value"><small>Planejar uma data não publica o vídeo.</small>
@@ -390,6 +440,93 @@ picker.onchange = async () => {
     toast(e.message);
   }
 };
+// Only device edits override the catalog. Always take the entire new media bundle.
+const episodeAliases={"milionarionoir": "milionario", "aumento60": "hr"}
+const canonical=id=>episodeAliases[id]||id
+const fieldsOf=v=>({title:v.title,notes:v.notes,tags:v.tags,copy:{...v.copy}})
+function reconcile(initial,saved){
+ const locals=saved.filter(v=>v.file.startsWith('local-'))
+ const current=initial.map(src=>{
+  const {priorDefaults={},...item}=src
+  item.base=fieldsOf(src)
+  item.copy={...src.copy}
+  const matches=saved.filter(v=>!v.file.startsWith('local-')&&canonical(v.id)===src.id)
+  // Prefer an explicit edit on the newest cut if both copies were edited.
+  matches.sort((a,b)=>Number(a.file===src.file)-Number(b.file===src.file))
+  for(const v of matches){
+   const base=v.base||priorDefaults[v.id]||src
+   for(const k of ['title','notes','tags']){
+    if(v[k]!=null&&v[k]!==base[k])item[k]=v[k]
+   }
+   for(const [net,value] of Object.entries(v.copy||{})){
+    if(value!==base.copy?.[net])item.copy[net]=value
+   }
+   if(v.plan)item.plan=v.plan
+   item.jobs={...item.jobs,...v.jobs}
+   if(v.file===src.file){
+    item.approved=v.approved
+    if(v.cover?.startsWith('local-')&&v.sourceCover===src.cover){
+     item.cover=v.cover;item.poster=v.poster
+    }
+   }
+  }
+  item.sourceCover=src.cover
+  return item
+ })
+ const matches=new Set(current.flatMap(v=>v.fingerprints||[]))
+ return [...locals.filter(v=>!v.fingerprints?.some(h=>matches.has(h))),...current]
+}
+async function makeCover(source,w,h){
+ const canvas=document.createElement('canvas')
+ const scale=Math.max(1080/w,1920/h)
+ canvas.width=1080;canvas.height=1920
+ const ctx=canvas.getContext('2d')
+ ctx.drawImage(source,(1080-w*scale)/2,(1920-h*scale)/2,w*scale,h*scale)
+ const blob=()=>new Promise((ok,no)=>canvas.toBlob(b=>b?ok(b):no(Error('Erro ao criar a capa.')),'image/jpeg',.94))
+ const full=await blob()
+ const thumb=document.createElement('canvas')
+ thumb.width=540;thumb.height=960
+ thumb.getContext('2d').drawImage(canvas,0,0,540,960)
+ const small=await new Promise((ok,no)=>thumb.toBlob(b=>b?ok(b):no(Error('Erro ao criar miniatura.')),'image/jpeg',.9))
+ const cover='local-'+crypto.randomUUID()+'.jpg',poster=cover+'.thumb'
+ for(const [ref,b] of [[cover,full],[poster,small]])await record(ref,await seal(ref,await b.arrayBuffer()))
+ return {cover,poster}
+}
+async function importFile(f,replacing=null){
+ const bytes=await f.arrayBuffer()
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')
+ const same=videos.find(v=>v.fingerprints?.includes(hash))
+ if(same)return same
+ const video=document.createElement('video')
+ video.muted=true;video.playsInline=true;video.preload='auto'
+ video.src=URL.createObjectURL(f)
+ try{
+  await new Promise((ok,no)=>{video.onloadedmetadata=ok;video.onerror=no;video.load()})
+  if(video.videoWidth>=video.videoHeight||!Number.isFinite(video.duration)||video.duration<=0)throw Error('Escolha um vídeo vertical.')
+  await new Promise((ok,no)=>{
+   video.onseeked=ok;video.onerror=no;video.currentTime=Math.min(.65,video.duration/3)
+  })
+  const images=await makeCover(video,video.videoWidth,video.videoHeight)
+  const id=replacing?.id||crypto.randomUUID(),file='local-'+crypto.randomUUID()
+  await record(file,await seal(file,bytes))
+  const meta=replacing||{title:f.name.replace(/\.mp4$/i,'').slice(0,100),plan:'',jobs:{},notes:'',tags:'',copy:Object.fromEntries(networks.map(n=>[n,'']))}
+  const item=await populate({...meta,id,seconds:Math.round(video.duration),fps:await rate(f),file,...images,fingerprints:[hash],approved:false})
+  const before=videos
+  videos=[item,...videos.filter(v=>v.id!==id)]
+  try{await saveList()}catch(e){videos=before;throw e}
+  return item
+ }finally{URL.revokeObjectURL(video.src)}
+}
+async function replaceLocal(input){
+ const f=input.files[0],v=draft
+ if(!f||!v.file.startsWith('local-'))return
+ if(f.size>250*1024**2)return toast('O limite é 250 MB.')
+ modal('Atualizando vídeo','<progress></progress>')
+ try{
+  const item=await importFile(f,v)
+  await load();edit(item.id)
+ }catch(e){editor();toast(e.message||'Erro ao atualizar vídeo.')}
+}
 const textEnc=new TextEncoder(), textDec=new TextDecoder()
 let db,key,videos=[]
 const database=()=>new Promise((ok,no)=>{
@@ -416,7 +553,7 @@ async function openBox(name,bytes){
 }
 async function asset(name){
  if(name.startsWith('local-'))return openBox(name,await (await record(name)).arrayBuffer())
- let r=await fetch(name==='catalog.bin'?name+'?v=7800a47394c1':name)
+ let r=await fetch(name==='catalog.bin'?name+'?v=a999929737e1':name)
  if(!r.ok)throw Error('Arquivo indisponível. Confira sua conexão.')
  return openBox(name,await r.arrayBuffer())
 }
@@ -428,23 +565,6 @@ async function populate(v){
  v.posterRef=v.poster; v.coverRef=v.cover
  for(const name of ['poster','cover'])v[name]=URL.createObjectURL(new Blob([await asset(v[name])],{type:'image/jpeg'}))
  return v
-}
-async function importFile(f){
- const video=document.createElement('video')
- video.src=URL.createObjectURL(f);video.muted=true;video.playsInline=true
- try{
- await new Promise((ok,no)=>{video.onloadeddata=ok;video.onerror=no;video.load()})
- if(video.videoWidth>=video.videoHeight||!Number.isFinite(video.duration))throw Error('Escolha um vídeo vertical.')
- const canvas=document.createElement('canvas')
- canvas.width=480;canvas.height=Math.round(480*video.videoHeight/video.videoWidth)
- canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height)
- const img=await new Promise(ok=>canvas.toBlob(ok,'image/jpeg',.88))
- const id=crypto.randomUUID(),file='local-'+id,poster=file+'.jpg'
- await record(file,await seal(file,await f.arrayBuffer()))
- await record(poster,await seal(poster,await img.arrayBuffer()))
- const item=await populate({id,title:f.name.replace(/\.mp4$/i,'').slice(0,100),seconds:Math.round(video.duration),fps:await rate(f),file,cover:poster,poster,notes:'',plan:'',approved:false,jobs:{},copy:Object.fromEntries(networks.map(n=>[n,''])),tags:''})
- videos.unshift(item);await saveList();return item
- }finally{URL.revokeObjectURL(video.src)}
 }
 async function api(path,data){
  if(path==='state')return {videos,accounts:{},ready:[]}
@@ -480,18 +600,8 @@ function locked(msg=''){
 async function unlock(){
  const initial=JSON.parse(textDec.decode(await asset('catalog.bin')))
  const edits=await record('edits')
- let list=edits?JSON.parse(textDec.decode(await openBox('edits',await edits.arrayBuffer()))):initial
- // Updates to published media should not override titles, captions or local uploads.
- const media=new Map(initial.map(v=>[v.id,v]))
- for(const item of list){
-  const source=media.get(item.id)
-  if(source && !item.file.startsWith('local-')){
-   item.file=source.file
-   item.noMusic=source.noMusic
-  }
- }
- const saved=new Set(list.map(x=>x.id))
- list=[...initial.filter(x=>!saved.has(x.id)),...list]
+ const local=edits?JSON.parse(textDec.decode(await openBox('edits',await edits.arrayBuffer()))):[]
+ const list=reconcile(initial,local)
  videos=await Promise.all(list.map(populate))
  await record('key',key)
  await readLinks()
@@ -504,6 +614,7 @@ async function boot(){
  if(location.pathname.endsWith('/contas.html')&&!location.hash)history.replaceState(null,'','#contas')
  if('serviceWorker' in navigator){
   navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
+   if(!reg)return
    const refresh=()=>{if(!document.hidden)reg.update().catch(()=>{})}
    document.addEventListener('visibilitychange',refresh)
    window.addEventListener('pageshow',refresh)

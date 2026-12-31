@@ -728,3 +728,9 @@ dialog .row input[readonly]{flex:1;min-width:0;font-size:14px}
 #saveVideo{display:grid;gap:10px;text-align:center;margin:12px 0;overflow-wrap:anywhere}
 #saveVideo progress{margin:auto}
 #movie video{max-height:42dvh}
+.cover-view{display:grid;gap:12px;text-align:center}
+.cover-view img{width:min(27.56dvh,100%);height:auto;max-height:49dvh;max-width:100%;margin:auto;aspect-ratio:9/16;object-fit:contain;border-radius:14px;box-shadow:0 8px 24px #0006}
+.cover-view .toolbar{margin:0;justify-content:center}
+.cover-view [hidden],#replaceVideo[hidden]{display:none}
+.mix-options .chip{min-width:0;font-size:clamp(12px,3.3vw,15px);white-space:nowrap}
+.mix-options .chip:last-child{flex:.65}
